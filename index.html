@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NanoFrac Annotator Express — High-Throughput MS/MS Spectral Annotation</title>
+  <style>
+    :root {
+      --bg: #090e1a;
+      --surface: #111827;
+      --surface-hover: #1e293b;
+      --border: #1f2937;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 1.5rem; }
+
+    /* Navbar */
+    nav { border-bottom: 1px solid var(--border); padding: 1rem 0; background: rgba(9, 14, 26, 0.85); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 50; }
+    .nav-inner { display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .brand span { color: var(--accent); }
+    .nav-links a { color: var(--muted); text-decoration: none; margin-left: 1.5rem; font-size: 0.92rem; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* Hero */
+    header { text-align: center; padding: 4.5rem 0 3rem; }
+    .badge { display: inline-block; background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); padding: 0.3rem 0.9rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1.2rem; }
+    h1 { font-size: 2.8rem; line-height: 1.15; margin-bottom: 1rem; letter-spacing: -0.02em; }
+    p.lead { color: var(--muted); font-size: 1.15rem; max-width: 680px; margin: 0 auto 2.2rem; }
+    .cta-group { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-primary { background: var(--accent); color: #090e1a; font-weight: 700; padding: 0.95rem 2rem; border-radius: 8px; text-decoration: none; font-size: 1.05rem; transition: transform 0.15s, opacity 0.2s; }
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); font-weight: 600; padding: 0.95rem 1.6rem; border-radius: 8px; text-decoration: none; font-size: 1.05rem; transition: background 0.2s; }
+    .btn-secondary:hover { background: var(--surface-hover); }
+    .sub-note { display: block; margin-top: 1rem; font-size: 0.85rem; color: var(--muted); }
+
+    /* Hero Showcase Image */
+    .hero-preview { margin: 2.5rem auto 4rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0.75rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6); }
+    .hero-preview img { width: 100%; border-radius: 8px; display: block; object-fit: cover; max-height: 520px; }
+    .img-placeholder { display: none; padding: 4.5rem 2rem; text-align: center; background: #0f172a; border: 1px dashed #334155; border-radius: 8px; color: var(--muted); }
+    .img-placeholder strong { color: var(--accent); display: block; margin-bottom: 0.4rem; font-size: 1.05rem; }
+
+    /* Features */
+    section { padding: 3.5rem 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.85rem; margin-bottom: 0.6rem; text-align: center; }
+    .section-sub { text-align: center; color: var(--muted); margin-bottom: 2.5rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.4rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.6rem; }
+    .card h3 { color: var(--accent); margin-bottom: 0.6rem; font-size: 1.12rem; }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Screenshots Gallery */
+    .gallery-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: transform 0.2s; }
+    .gallery-card:hover { transform: translateY(-3px); border-color: #334155; }
+    .gallery-card img { width: 100%; height: 190px; object-fit: cover; display: block; border-bottom: 1px solid var(--border); }
+    .gallery-card .caption { padding: 1.1rem; }
+    .gallery-card h4 { font-size: 1rem; margin-bottom: 0.3rem; color: var(--text); }
+    .gallery-card p { font-size: 0.88rem; color: var(--muted); }
+
+    /* Installation Steps */
+    .steps-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; max-width: 780px; margin: 0 auto; }
+    .steps-box ol { padding-left: 1.4rem; color: var(--muted); }
+    .steps-box li { margin-bottom: 0.9rem; font-size: 0.98rem; }
+    .steps-box strong { color: var(--text); }
+    code { background: #1e293b; color: var(--accent); padding: 0.15rem 0.45rem; border-radius: 5px; font-size: 0.9em; }
+
+    footer { border-top: 1px solid var(--border); text-align: center; padding: 2.5rem 0; color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container nav-inner">
+      <a class="brand" href="#">NanoFrac <span>Annotator Express</span></a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Interface</a>
+        <a href="#install">Installation</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header>
+      <span class="badge">Windows 10 / 11 (64-bit) • v1.0 Express</span>
+      <h1>High-Throughput MS/MS<br />Spectral Annotation Suite</h1>
+      <p class="lead">Automated dereplication, fragment matching, and molecular networking built for metabolomics and natural products laboratories.</p>
+      <div class="cta-group">
+        <a class="btn-primary" href="https://github.com/fernandomachado-hub/nanofrac-annotator/releases/latest">Download Web Installer (~200 MB)</a>
+        <a class="btn-secondary" href="#install">Installation Guide</a>
+      </div>
+      <span class="sub-note">Requires an authorized Access Token (<code>hf_...</code>) during setup to provision the 5 GB spectral reference suite.</span>
+    </header>
+
+    <!-- Main Interface Preview -->
+    <div class="hero-preview">
+      <img src="assets/hero-main.png" alt="NanoFrac Annotator Express Main Interface"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <div class="img-placeholder">
+        <strong>Main Interface Preview (assets/hero-main.png)</strong>
+        Upload a screenshot named <code>hero-main.png</code> inside the <code>assets/</code> folder to display it here automatically.
+      </div>
+    </div>
+
+    <!-- Features -->
+    <section id="features">
+      <h2>Engineered for Speed & Precision</h2>
+      <p class="section-sub">Compact native core paired with comprehensive curated spectral libraries.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Lightweight Web Setup</h3>
+          <p>Fast ~200 MB native Windows executable that installs cleanly without complex Python environment setup.</p>
+        </div>
+        <div class="card">
+          <h3>Token-Gated 5 GB Databases</h3>
+          <p>Curated MS/MS reference libraries are automatically fetched and verified during installation using your institutional token.</p>
+        </div>
+        <div class="card">
+          <h3>Global CDN Delivery</h3>
+          <p>Distributed hosting infrastructure ensuring fast, reliable downloads across research institutions worldwide.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interface Gallery -->
+    <section id="screenshots">
+      <h2>Workflow & Visual Analytics</h2>
+      <p class="section-sub">Inspect spectral alignments, molecular clusters, and annotation confidence scores.</p>
+      <div class="grid-3">
+        <div class="gallery-card">
+          <img src="assets/screen-1.png" alt="Spectral Mirror Plot"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="img-placeholder" style="padding: 2.5rem 1rem; border: none; border-radius: 0;">
+            <strong>assets/screen-1.png</strong>
+            Upload screenshot #1
+          </div>
+          <div class="caption">
+            <h4>MS/MS Mirror Alignment</h4>
+            <p>Interactive head-to-tail fragment matching with cosine similarity and mass error diagnostics.</p>
+          </div>
+        </div>
+
+        <div class="gallery-card">
+          <img src="assets/screen-2.png" alt="Molecular Networking"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="img-placeholder" style="padding: 2.5rem 1rem; border: none; border-radius: 0;">
+            <strong>assets/screen-2.png</strong>
+            Upload screenshot #2
+          </div>
+          <div class="caption">
+            <h4>Molecular Networking</h4>
+            <p>Cluster structurally related metabolites and propagate annotations across chemical families.</p>
+          </div>
+        </div>
+
+        <div class="gallery-card">
+          <img src="assets/screen-3.png" alt="Batch Annotation Table"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="img-placeholder" style="padding: 2.5rem 1rem; border: none; border-radius: 0;">
+            <strong>assets/screen-3.png</strong>
+            Upload screenshot #3
+          </div>
+          <div class="caption">
+            <h4>Batch Export & Reporting</h4>
+            <p>Export annotated feature tables ready for statistical workflows and publication figures.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Installation -->
+    <section id="install">
+      <h2>Installation Instructions</h2>
+      <p class="section-sub">Up and running on Windows 10 or 11 in four steps.</p>
+      <div class="steps-box">
+        <ol>
+          <li>Click <strong>Download Web Installer (~200 MB)</strong> above to get <code>NanoFrac_Annotator_Express_Setup.exe</code>.</li>
+          <li>Run the installer on your Windows 10/11 (64-bit) workstation.</li>
+          <li>When prompted by the setup wizard, paste your personal <strong>Access Token</strong> (<code>hf_...</code>) to download and extract the 5 GB spectral database package.</li>
+          <li>Open <strong>NanoFrac Annotator Express</strong> from your Desktop shortcut or Start Menu.</li>
+        </ol>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="container">
+      &copy; 2026 NanoFrac Annotator Project. All rights reserved.
+    </div>
+  </footer>
+
+</body>
+</html>
